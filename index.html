@@ -24,14 +24,14 @@ button:focus-visible,a:focus-visible,h1:focus-visible,h2:focus-visible{outline:2
 @keyframes breathe{to{transform:translate(6%,-5%) scale(1.15)}}
 .frame{position:relative;z-index:2;max-width:980px;margin:auto;padding:32px 24px max(36px,env(safe-area-inset-bottom));min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
 .masthead,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.frame:has(.intro:not([hidden])) > :is(.masthead,.foot){display:none}
 .masthead{margin-bottom:20px}.foot{margin-top:20px}
 .rule{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
 .eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 12px}
 .panel{border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,#fff1f00b,#110d202b);box-shadow:0 24px 80px #08061180,inset 0 1px #ffffff12;backdrop-filter:blur(16px);overflow:hidden}
 .intro{text-align:center;padding:clamp(38px,7vw,80px) 20px;position:relative}
-.intro h1,.letter h1{font:500 clamp(42px,8vw,72px)/1.02 var(--serif);margin:0;color:#ffe4e8;letter-spacing:-.04em}
-.intro p:not(.eyebrow){color:var(--muted);margin:12px auto 24px;max-width:320px}
-.envelope{position:relative;width:min(250px,76vw);height:156px;margin:42px auto 26px;perspective:800px;filter:drop-shadow(0 14px 28px #08061180)}
+.letter h1{font:500 clamp(42px,8vw,72px)/1.02 var(--serif);margin:0;color:#ffe4e8;letter-spacing:-.04em}
+.envelope{position:relative;width:min(250px,76vw);height:156px;margin:0 auto 26px;perspective:800px;filter:drop-shadow(0 14px 28px #08061180)}
 .envelope-back{position:absolute;inset:0;border-radius:7px;background:#a86a87;border:1px solid #ffc9d4}
 .envelope-note{position:absolute;left:8%;top:8%;width:84%;height:86%;background:linear-gradient(140deg,#fff1df,#f2c7ce);border-radius:4px;color:#7a405c;display:grid;place-content:center;font:26px var(--script);transition:transform .65s ease}
 .envelope-front{position:absolute;inset:0;background:linear-gradient(155deg,#d894ae,#a65e80);clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);border-radius:7px}
@@ -40,7 +40,6 @@ button:focus-visible,a:focus-visible,h1:focus-visible,h2:focus-visible{outline:2
 .opening .envelope-flap{transform:rotateX(180deg);z-index:0}.opening .envelope-note{transform:translateY(-42px)}.opening .seal{opacity:0}
 .primary{border:1px solid #f2adbd80;border-radius:999px;background:linear-gradient(135deg,#f6c6d2,#e0a1bc);color:#4d203b;padding:13px 24px;font-weight:600;box-shadow:0 6px 25px #e89ab333;transition:transform .2s,box-shadow .2s}
 .primary:hover{transform:translateY(-2px);box-shadow:0 8px 34px #e89ab355}.primary:active{transform:scale(.97)}
-.hint{display:block;color:var(--muted);font-size:10px;margin-top:12px}
 .card{display:grid;grid-template-columns:1.04fr .96fr}
 .letter{padding:clamp(26px,5vw,46px);position:relative;background:radial-gradient(ellipse at 8% 0,#e6a1b219,transparent 60%);display:flex;flex-direction:column;align-items:flex-start}
 .letter h1{font-size:clamp(45px,6vw,67px)}
@@ -80,13 +79,9 @@ button:focus-visible,a:focus-visible,h1:focus-visible,h2:focus-visible{outline:2
 <canvas id="sky" aria-hidden="true"></canvas>
 <main class="frame">
 <header class="masthead"><span>❋ Зимнее письмо</span><span class="rule"></span><span>2027 · Для Арины</span></header>
-<section id="intro" class="panel intro" hidden aria-labelledby="intro-title">
-<p class="eyebrow">Доставлено с любовью</p>
-<h1 id="intro-title" tabindex="-1">Для тебя, Арина</h1>
-<p>Одна песня, немного зимнего волшебства и письмо, которое ждёт тебя.</p>
-<div class="envelope" aria-hidden="true"><div class="envelope-back"></div><div class="envelope-note">Для Аринки ♡</div><div class="envelope-front"></div><div class="envelope-flap"></div><div class="seal">♡</div></div>
-<button id="open" class="primary" type="button" aria-controls="card">Открыть конверт ✦</button>
-<span class="hint">Нажми, чтобы открыть открытку</span>
+<section id="intro" class="intro" hidden aria-label="Конверт">
+<div class="envelope" aria-hidden="true"><div class="envelope-back"></div><div class="envelope-note">♡</div><div class="envelope-front"></div><div class="envelope-flap"></div><div class="seal">♡</div></div>
+<button id="open" class="primary" type="button" aria-controls="card">Нажми меня!</button>
 </section>
 <section id="card" class="panel card" aria-labelledby="card-title">
 <article class="letter">
@@ -177,7 +172,7 @@ function setWish(show){wish.hidden=!show;wishButton.setAttribute("aria-expanded"
 setWish(false);card.hidden=true;intro.hidden=false;replay.hidden=false;
 function showCard(){intro.hidden=true;intro.classList.remove("opening");card.hidden=false;card.classList.add("reveal");open.disabled=false;opening=false;window.scrollTo(0,0);document.getElementById("card-title").focus({preventScroll:true});burst(innerWidth/2,innerHeight/2,42);}
 open.addEventListener("click",function(){if(opening)return;opening=true;open.disabled=true;intro.classList.add("opening");if(motion.matches)showCard();else setTimeout(showCard,720);});
-replay.addEventListener("click",function(){card.hidden=true;card.classList.remove("reveal");intro.hidden=false;setWish(false);window.scrollTo(0,0);document.getElementById("intro-title").focus({preventScroll:true});});
+replay.addEventListener("click",function(){card.hidden=true;card.classList.remove("reveal");intro.hidden=false;setWish(false);window.scrollTo(0,0);open.focus({preventScroll:true});});
 wishButton.addEventListener("click",function(){const show=wish.hidden;setWish(show);if(show){wish.classList.add("reveal");const b=wishButton.getBoundingClientRect();burst(b.left+b.width/2,b.top+b.height/2,24);}else wish.classList.remove("reveal");});
 const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
 let w=0,h=0,flakes=[],sparks=[],frame=0,last=0;
